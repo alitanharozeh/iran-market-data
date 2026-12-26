@@ -1,5 +1,4 @@
-
-name: Test TSETMC Connection
+name: Test TSETMC Legacy API
 
 on:
   workflow_dispatch:
@@ -8,14 +7,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Test TSETMC API
+      - name: Test Legacy TSETMC
         run: |
           python - <<'PY'
           import urllib.request
-          import json
 
-          url = "https://cdn.tsetmc.com/api/Instrument/GetInstrumentSearch/%D9%81%D9%88%D9%84%D8%A7%D8%AF"
-
+          url = "http://old.tsetmc.com/tsev2/data/MarketWatchInit.aspx?h=0&r=0"
           req = urllib.request.Request(
               url,
               headers={"User-Agent": "Mozilla/5.0"}
@@ -23,12 +20,10 @@ jobs:
 
           try:
               with urllib.request.urlopen(req, timeout=30) as r:
-                  data = json.loads(r.read().decode("utf-8"))
-                  records = data.get("instrumentSearch", [])
+                  data = r.read()
                   print("HTTP:", r.status)
-                  print("RECORDS:", len(records))
-                  for item in records[:5]:
-                      print(item.get("lVal18AFC"), item.get("insCode"))
+                  print("BYTES:", len(data))
+                  print("DATA:", data[:300].decode("utf-8", errors="replace"))
           except Exception as e:
               print("ERROR:", repr(e))
               raise
